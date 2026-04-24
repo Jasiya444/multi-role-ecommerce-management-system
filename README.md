@@ -21,6 +21,10 @@ A full-stack e-commerce platform built using Flask.
 - templates/ → HTML files
 
 ## How to Run
+Clone the repository
+
+git clone https://github.com/Jasiya444/multi.git
+
 ```bash
 pip install -r requirements.txt
 python run.py
