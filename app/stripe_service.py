@@ -25,9 +25,9 @@ def create_payment_intent(amount, order_id):
     txn = PaymentTransaction(
         order_id=order_id,
         gateway="stripe",
-        transaction_id=None,                 # not yet generated
+        transaction_id=None,
         payment_intent_id=intent.id,
-        payment_method="card",               # ✅ REQUIRED
+        payment_method="card",              
         amount=amount,
         currency="INR",
         payment_status="created",
