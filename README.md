@@ -23,7 +23,7 @@ A full-stack e-commerce platform built using Flask.
 ## How to Run
 Clone the repository
 
-git clone https://github.com/Jasiya444/multi.git
+git clone https://github.com/Jasiya444/multi-role-ecommerce-management-system.git
 
 ```bash
 pip install -r requirements.txt
