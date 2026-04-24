@@ -1,0 +1,419 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>{{ product.name }} | ShopNow</title>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+/* THEME VARIABLES */
+
+:root{
+--navy:#0f1729;
+--accent:#f5a623;
+--accent2:#e8534a;
+--soft:#f7f5f2;
+--text-main:#1a1a2e;
+--text-muted:#7a7a8c;
+--border:#ebebf0;
+--shadow:0 10px 30px rgba(0,0,0,0.08);
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+background:var(--soft);
+font-family:'DM Sans',sans-serif;
+color:var(--text-main);
+}
+
+
+/* NAVBAR */
+
+.navbar{
+background:var(--navy);
+padding:14px 30px;
+display:flex;
+align-items:center;
+gap:20px;
+}
+
+.brand{
+font-family:'Playfair Display',serif;
+font-size:26px;
+font-weight:700;
+color:var(--accent);
+text-decoration:none;
+}
+
+.brand span{
+color:#fff;
+}
+
+.nav-actions{
+margin-left:auto;
+display:flex;
+gap:12px;
+}
+
+.nav-btn{
+padding:8px 16px;
+border-radius:40px;
+font-size:14px;
+text-decoration:none;
+}
+
+.nav-btn-ghost{
+border:1px solid rgba(255,255,255,0.3);
+color:#fff;
+}
+
+.nav-btn-accent{
+background:var(--accent);
+color:#000;
+font-weight:600;
+}
+
+
+/* MAIN CONTAINER */
+
+.product-container{
+max-width:1200px;
+margin:auto;
+padding:50px 30px;
+}
+
+
+/* PRODUCT IMAGE BOX */
+
+.product-img-box{
+background:#fff;
+border-radius:16px;
+padding:25px;
+box-shadow:var(--shadow);
+}
+
+.carousel-item img{
+height:380px;
+object-fit:contain;
+}
+
+
+/* THUMBNAILS */
+
+.thumb-img{
+width:70px;
+height:70px;
+object-fit:cover;
+border-radius:10px;
+cursor:pointer;
+border:2px solid transparent;
+transition:0.2s;
+}
+
+.thumb-img:hover{
+border-color:var(--accent);
+}
+
+
+/* PRODUCT DETAILS CARD */
+
+.product-detail-card{
+background:#fff;
+border-radius:16px;
+padding:30px;
+box-shadow:var(--shadow);
+position:sticky;
+top:90px;
+}
+
+
+/* TITLE */
+
+.product-title{
+font-family:'Playfair Display',serif;
+font-size:30px;
+font-weight:700;
+margin-bottom:10px;
+}
+
+
+/* PRICE */
+
+.price-row{
+display:flex;
+align-items:center;
+gap:12px;
+margin-bottom:15px;
+}
+
+.price{
+font-size:28px;
+font-weight:700;
+color:var(--text-main);
+}
+
+.old-price{
+font-size:18px;
+text-decoration:line-through;
+color:var(--text-muted);
+}
+
+
+/* STOCK */
+
+.stock-badge{
+font-size:13px;
+padding:6px 14px;
+border-radius:20px;
+}
+
+
+/* DESCRIPTION */
+
+.product-desc{
+line-height:1.7;
+color:var(--text-muted);
+margin-top:15px;
+}
+
+
+/* ADD TO CART */
+
+.add-cart-btn{
+background:var(--accent);
+border:none;
+font-size:15px;
+padding:12px;
+border-radius:10px;
+font-weight:600;
+transition:0.2s;
+}
+
+.add-cart-btn:hover{
+background:#e3961c;
+}
+
+</style>
+</head>
+
+
+<body>
+
+<!-- NAVBAR -->
+
+<div class="navbar">
+
+<a class="brand" href="{{ url_for('user.product_list') }}">
+Shop<span>Now</span>
+</a>
+
+<div class="nav-actions">
+
+<a class="nav-btn nav-btn-ghost" href="{{ url_for('user.product_list') }}">
+Shop
+</a>
+
+<a class="nav-btn nav-btn-ghost" href="{{ url_for('user.cart') }}">
+<i class="fas fa-shopping-bag"></i> Cart
+</a>
+
+<a class="nav-btn nav-btn-accent" href="{{ url_for('user_orders.my_orders') }}">
+Orders
+</a>
+
+</div>
+
+</div>
+
+
+<div class="product-container">
+
+<div class="row g-5">
+
+<!-- PRODUCT IMAGES -->
+
+<div class="col-md-6">
+
+<div class="product-img-box mb-3">
+
+{% if images %}
+
+<div id="productCarousel" class="carousel slide">
+
+<div class="carousel-inner">
+
+{% for img in images %}
+
+<div class="carousel-item {% if loop.first %}active{% endif %}">
+
+<img src="{{ url_for('static', filename=img.image_store_path) }}" class="d-block w-100">
+
+</div>
+
+{% endfor %}
+
+</div>
+
+<button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+<span class="carousel-control-prev-icon bg-dark rounded-circle"></span>
+</button>
+
+<button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+<span class="carousel-control-next-icon bg-dark rounded-circle"></span>
+</button>
+
+</div>
+
+{% else %}
+
+<img src="{{ url_for('static', filename='uploads/default.png') }}" class="img-fluid">
+
+{% endif %}
+
+</div>
+
+
+<!-- THUMBNAILS -->
+
+<div class="d-flex gap-2 justify-content-center flex-wrap">
+
+{% for img in images %}
+
+<img src="{{ url_for('static', filename=img.image_store_path) }}"
+class="thumb-img"
+data-bs-target="#productCarousel"
+data-bs-slide-to="{{ loop.index0 }}">
+
+{% endfor %}
+
+</div>
+
+</div>
+
+
+
+<!-- PRODUCT DETAILS -->
+
+<div class="col-md-6">
+
+<div class="product-detail-card">
+
+<h2 class="product-title">
+{{ product.name }}
+</h2>
+
+
+<!-- PRICE -->
+<div class="price-row">
+
+<span class="price">
+₹{{ product.selling_price }}
+</span>
+
+{% if product.discount_price and product.discount_price > product.selling_price %}
+
+<span class="old-price">
+₹{{ product.discount_price }}
+</span>
+
+{% set discount = ((product.discount_price - product.selling_price) / product.discount_price * 100) | round(0) %}
+<span class="discount">{{ discount }}% off</span>
+
+{% endif %}
+
+</div>
+
+<!-- STOCK -->
+
+<div class="mb-3">
+
+{% if product.stock_quantity and product.stock_quantity > 0 %}
+
+<span class="badge bg-success stock-badge">
+In Stock ({{ product.stock_quantity }})
+</span>
+
+{% else %}
+
+<span class="badge bg-danger stock-badge">
+Out of Stock
+</span>
+
+{% endif %}
+
+</div>
+
+
+<!-- DESCRIPTION -->
+
+<p class="product-desc">
+{{ product.long_description }}
+</p>
+
+<hr class="my-4">
+
+
+<!-- ADD TO CART -->
+
+<form method="POST"
+action="{{ url_for('user.add_to_cart', product_id=product.id) }}"
+class="row g-3">
+
+<div class="col-md-4">
+
+<label class="form-label fw-semibold">
+Quantity
+</label>
+
+<input type="number"
+class="form-control"
+name="quantity"
+value="1"
+min="1"
+max="{{ product.stock_quantity or 1 }}">
+
+</div>
+
+<div class="col-md-8 d-flex align-items-end">
+
+<button type="submit"
+class="btn add-cart-btn w-100"
+{% if not product.stock_quantity or product.stock_quantity <= 0 %}disabled{% endif %}>
+
+<i class="fas fa-shopping-cart me-2"></i>
+Add to Cart
+
+</button>
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

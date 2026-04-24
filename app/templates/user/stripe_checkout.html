@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<title>Secure Payment | ShopNow</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<script src="https://js.stripe.com/v3/"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+--navy:#0f1729;
+--accent:#f5a623;
+--soft:#f7f5f2;
+--text-main:#1a1a2e;
+--border:#e7e7ef;
+--shadow:0 15px 35px rgba(0,0,0,0.08);
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:'DM Sans',sans-serif;
+background:var(--soft);
+display:flex;
+flex-direction:column;
+min-height:100vh;
+}
+
+
+/* NAVBAR */
+
+.navbar{
+background:var(--navy);
+padding:14px 30px;
+display:flex;
+align-items:center;
+}
+
+.brand{
+font-family:'Playfair Display',serif;
+font-size:26px;
+font-weight:700;
+color:var(--accent);
+text-decoration:none;
+}
+
+.brand span{
+color:#fff;
+}
+
+
+/* PAYMENT AREA */
+
+.payment-container{
+flex:1;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:40px 20px;
+}
+
+.payment-card{
+
+background:#fff;
+padding:35px;
+width:420px;
+
+border-radius:16px;
+box-shadow:var(--shadow);
+
+}
+
+.payment-title{
+font-family:'Playfair Display',serif;
+text-align:center;
+margin-bottom:10px;
+}
+
+.secure{
+text-align:center;
+font-size:13px;
+color:#6b7280;
+margin-bottom:20px;
+}
+
+.amount{
+text-align:center;
+font-size:20px;
+font-weight:600;
+margin-bottom:20px;
+}
+
+
+/* CARD FIELD */
+
+#card-element{
+border:1px solid var(--border);
+padding:12px;
+border-radius:8px;
+margin-bottom:18px;
+}
+
+
+/* BUTTON */
+
+.pay-btn{
+
+width:100%;
+padding:12px;
+
+background:var(--accent);
+border:none;
+
+border-radius:10px;
+font-size:16px;
+font-weight:600;
+
+cursor:pointer;
+transition:0.2s;
+
+}
+
+.pay-btn:hover{
+background:#e39b1f;
+}
+
+
+/* MESSAGE */
+
+#msg{
+text-align:center;
+margin-top:14px;
+font-size:14px;
+}
+
+.err{
+color:#dc2626;
+}
+
+.ok{
+color:#16a34a;
+}
+
+.processing{
+color:#555;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<!-- NAVBAR -->
+
+<div class="navbar">
+
+<a class="brand" href="/">
+Shop<span>Now</span>
+</a>
+
+</div>
+
+
+
+<div class="payment-container">
+
+<div class="payment-card"
+
+id="payBox"
+data-order-id="{{ order.id }}"
+data-stripe-key="{{ stripe_key }}"
+
+>
+
+<h2 class="payment-title">Secure Payment</h2>
+
+<div class="secure">
+🔒 Payments are encrypted and secure
+</div>
+
+<div class="amount">
+Amount: ₹{{ order.total_amount }}
+</div>
+
+
+<div id="card-element"></div>
+
+<button class="pay-btn" id="payBtn">
+Pay Now
+</button>
+
+<div id="msg"></div>
+
+</div>
+
+</div>
+
+
+
+<script>
+
+const box = document.getElementById("payBox");
+
+const ORDER_ID = box.dataset.orderId;
+const STRIPE_KEY = box.dataset.stripeKey;
+
+const stripe = Stripe(STRIPE_KEY);
+const elements = stripe.elements();
+
+const card = elements.create("card");
+
+card.mount("#card-element");
+
+const btn = document.getElementById("payBtn");
+const msg = document.getElementById("msg");
+
+btn.addEventListener("click", async function(){
+
+msg.className = "processing";
+msg.innerText = "Processing payment...";
+
+try{
+
+const res = await fetch("/payment/create-payment-intent",{
+
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({order_id:ORDER_ID})
+
+});
+
+const data = await res.json();
+
+const result = await stripe.confirmCardPayment(
+
+data.client_secret,
+
+{
+payment_method:{card:card}
+}
+
+);
+
+if(result.error){
+
+msg.className="err";
+msg.innerText=result.error.message;
+
+}else{
+
+if(result.paymentIntent.status==="succeeded"){
+
+msg.className="ok";
+msg.innerText="Payment Successful 🎉";
+
+setTimeout(()=>{
+
+window.location.href="/user/order-success/"+ORDER_ID;
+
+},1200);
+
+}
+
+}
+
+}catch(e){
+
+msg.className="err";
+msg.innerText="Server error";
+
+}
+
+});
+
+</script>
+
+</body>
+</html>

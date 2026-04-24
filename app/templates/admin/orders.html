@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | Order Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Inter', sans-serif; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .table thead { background-color: #0f172a; color: #ffffff; }
+        .badge-status { padding: 0.5em 0.8em; border-radius: 6px; text-transform: uppercase; font-size: 0.75rem; }
+        .row-failed { background-color: #fff5f5 !important; }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid py-5 px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-0">Order Control Center</h2>
+            <p class="text-muted">Monitor sales and automated delivery assignments</p>
+        </div>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-dark shadow-sm">
+            <i class="fa fa-home me-2"></i> Dashboard
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Order ID</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th>Delivery Partner</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% if orders %}
+                        {% for o, track, boy in orders %}
+                        <tr class="{{ 'row-failed' if o.order_status == 'payment_failed' }}">
+                            <td class="ps-4">
+                                <span class="fw-bold text-dark">{{ o.order_number }}</span><br>
+                                <small class="text-muted">{{ o.created_at.strftime('%b %d, %I:%M %p') }}</small>
+                            </td>
+                            <td class="fw-bold text-dark">₹ {{ "{:,.2f}".format(o.total_amount) }}</td>
+                            <td>
+                                <span class="badge badge-status 
+                                    {% if o.order_status == 'payment_failed' %} bg-danger
+                                    {% elif o.order_status == 'delivered' %} bg-success
+                                    {% elif o.order_status == 'shipped' %} bg-primary
+                                    {% else %} bg-secondary {% endif %}">
+                                    {{ o.order_status|replace('_', ' ') }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if o.payment_status == 'paid' %}
+                                    <span class="text-success small"><i class="fa fa-check-circle"></i> Paid</span>
+                                {% elif o.payment_status == 'failed' %}
+                                    <span class="text-danger small fw-bold"><i class="fa fa-times-circle"></i> Failed</span>
+                                {% else %}
+                                    <span class="text-warning small"><i class="fa fa-clock"></i> Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if boy %}
+                                    <span class="fw-semibold text-dark small">{{ boy.name }}</span>
+                                {% else %}
+                                    <span class="text-muted small">Unassigned</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center pe-4">
+                                <div class="btn-group shadow-sm">
+                                    <a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fa fa-eye"></i>
+                                    </a>
+                                    
+                                    {% if o.order_status == 'payment_failed' %}
+                                        <button class="btn btn-sm btn-danger" disabled title="Cannot assign unpaid order">
+                                            <i class="fa fa-lock"></i>
+                                        </button>
+                                    {% elif not track %}
+                                        <a href="{{ url_for('admin_delivery.assign_delivery', order_id=o.id) }}" class="btn btn-sm btn-primary">
+                                            <i class="fa fa-user-plus"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

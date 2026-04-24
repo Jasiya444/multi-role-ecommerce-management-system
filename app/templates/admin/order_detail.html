@@ -1,0 +1,60 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-white fw-bold">Order Items</div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead><tr><th>Product</th><th>Vendor Status</th></tr></thead>
+                        <tbody>
+                            {% for item, product in items %}
+                            <tr>
+                                <td>{{ product.name }}</td>
+                                <td><span class="badge bg-info text-dark">{{ item.item_status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-primary">
+                <div class="card-header bg-primary text-white fw-bold">Admin Override</div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('admin.update_order_status', order_id=order.id) }}">
+                        <label class="small fw-bold">Change Global Order Status</label>
+                        <select name="order_status" class="form-select mb-3">
+                            <option value="placed" {% if order.order_status == 'placed' %}selected{% endif %}>Placed</option>
+                            <option value="confirmed" {% if order.order_status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                            <option value="packed" {% if order.order_status == 'packed' %}selected{% endif %}>Packed</option>
+                            <option value="shipped" {% if order.order_status == 'shipped' %}selected{% endif %}>Shipped (In Transit)</option>
+                            <option value="delivered" {% if order.order_status == 'delivered' %}selected{% endif %}>Delivered</option>
+                        </select>
+                        
+                        <label class="small fw-bold">Payment</label>
+                        <select name="payment_status" class="form-select mb-3">
+                            <option value="pending" {% if order.payment_status == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="paid" {% if order.payment_status == 'paid' %}selected{% endif %}>Paid</option>
+                        </select>
+                        
+                        <button type="submit" class="btn btn-primary w-100">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card mt-3 shadow-sm">
+                <div class="card-body">
+                    <h6 class="fw-bold">Live Tracking Status</h6>
+                    <p class="badge bg-warning text-dark w-100 py-2">
+                        {{ track.status|upper if track else 'NOT ASSIGNED' }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

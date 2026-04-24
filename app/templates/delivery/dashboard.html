@@ -1,0 +1,46 @@
+{% extends 'delivery/base.html' %}
+{% block content %}
+<div class="mb-4">
+    <h4 class="fw-bold">Welcome back, {{ session['delivery_boy_name'] }}!</h4>
+    <p class="text-muted">Here is what's happening with your deliveries today.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card stats-card bg-primary text-white p-3">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h6 class="opacity-75">Assigned</h6>
+                    <h2 class="mb-0 fw-bold">{{ assigned }}</h2>
+                </div>
+                <i class="fa-solid fa-clipboard-list fa-2x opacity-50"></i>
+            </div>
+            <a href="{{ url_for('delivery.delivery_orders') }}" class="text-white mt-3 small text-decoration-none">View Details <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stats-card bg-success text-white p-3">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h6 class="opacity-75">Delivered</h6>
+                    <h2 class="mb-0 fw-bold">{{ delivered }}</h2>
+                </div>
+                <i class="fa-solid fa-circle-check fa-2x opacity-50"></i>
+            </div>
+            <a href="#" class="text-white mt-3 small text-decoration-none">Lifetime Stats</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stats-card bg-dark text-white p-3">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h6 class="opacity-75">Total Tasks</h6>
+                    <h2 class="mb-0 fw-bold">{{ payments }}</h2>
+                </div>
+                <i class="fa-solid fa-clock-rotate-left fa-2x opacity-50"></i>
+            </div>
+            <a href="{{ url_for('delivery.delivery_earnings') }}" class="text-white mt-3 small text-decoration-none">Earnings Report</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

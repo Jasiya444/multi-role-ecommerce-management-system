@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waiting for Verification | Vendor Portal</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        body { background-color: #f8f9fa; display: flex; align-items: center; justify-content: center; height: 100vh; }
+        .card { border: none; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); max-width: 600px; width: 100%; }
+        .status-badge { font-size: 0.8rem; padding: 5px 10px; border-radius: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card p-5 text-center">
+        <div class="mb-4">
+            <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+
+        <h2 class="fw-bold">Awaiting Admin Verification</h2>
+        <p class="text-muted">Your documents have been submitted. Our team is currently reviewing them. You will get access to the dashboard once all documents are approved.</p>
+
+        <hr>
+
+        <h5 class="text-start mb-3">Document Status:</h5>
+        <ul class="list-group list-group-flush text-start">
+            {% for doc in documents %}
+            <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent">
+                <span>{{ doc.document_type }}</span>
+                
+                {% if doc.verification_status == 1 %}
+                    <span class="badge bg-success status-badge">Approved</span>
+                {% elif doc.verification_status == 2 %}
+                    <div>
+                        <span class="badge bg-danger status-badge">Rejected</span>
+                        <a href="{{ url_for('vendor.upload_documents') }}" class="btn btn-sm btn-outline-danger ms-2" style="font-size: 0.7rem;">Fix Now</a>
+                    </div>
+                {% else %}
+                    <span class="badge bg-warning text-dark status-badge">Pending</span>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+
+        <div class="mt-4">
+            <p class="small text-muted">Need help? <a href="mailto:support@yourstore.com">Contact Support</a></p>
+            <a href="{{ url_for('vendor.logout') }}" class="btn btn-secondary btn-sm">Logout</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Optional: Refresh the page every 30 seconds to check if Admin approved
+    setTimeout(function(){
+       location.reload();
+    }, 30000);
+</script>
+
+</body>
+</html>

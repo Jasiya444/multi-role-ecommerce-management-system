@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor | Order Processing</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { background: #f8fafc; font-family: 'Inter', sans-serif; }
+        .order-card { background: white; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: none; }
+        .status-badge { font-size: 0.75rem; padding: 6px 12px; border-radius: 50px; font-weight: 600; }
+        .table thead { background-color: #0f172a; color: white; }
+        .btn-update { transition: all 0.2s; border-radius: 8px; }
+        .btn-update:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .product-name { color: #1e293b; font-weight: 700; }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="order-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="fw-bold mb-1 text-dark">Order Processing #{{ order.order_number }}</h4>
+                <p class="text-muted small mb-0">Manage individual item status for this shipment</p>
+            </div>
+            <div class="text-end">
+                <span class="text-uppercase small fw-bold text-muted d-block mb-1">Global Order Status</span>
+                <span class="badge {% if order.order_status == 'payment_failed' %}bg-danger{% else %}bg-dark{% endif %} px-3 py-2 text-uppercase">
+                    {{ order.order_status|replace('_', ' ') }}
+                </span>
+            </div>
+        </div>
+
+        {% if order.payment_status == 'failed' %}
+        <div class="alert alert-danger border-0 shadow-sm d-flex align-items-center mb-4" role="alert">
+            <i class="fa fa-exclamation-triangle fa-2x me-3"></i>
+            <div>
+                <strong class="d-block">Action Required: Payment Failed</strong>
+                <span class="small">The customer's payment was unsuccessful. Do not prepare or ship items until the status changes to "Paid".</span>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="table-responsive">
+            <table class="table align-middle border">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Product Details</th>
+                        <th>Price</th>
+                        <th>Current Status</th>
+                        <th>Next Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for row in items %}
+                    {% set item = row[0] %}
+                    {% set product = row[1] %}
+                    {% set st = item.item_status.lower() if item.item_status else 'ordered' %}
+                    
+                    <tr>
+                        <td class="ps-3">
+                            <div class="product-name">{{ product.name }}</div>
+                            <small class="text-muted text-uppercase">SKU: {{ product.sku }}</small>
+                        </td>
+                        <td class="fw-bold text-dark">₹{{ "{:,.2f}".format(item.total_price) }}</td>
+                        <td>
+                            {% if st == 'delivered' %}
+                                <span class="badge bg-success status-badge text-uppercase">Delivered</span>
+                            {% elif st == 'shipped' %}
+                                <span class="badge bg-info text-white status-badge text-uppercase">Shipped</span>
+                            {% elif st == 'packed' %}
+                                <span class="badge bg-warning text-dark status-badge text-uppercase">Packed</span>
+                            {% else %}
+                                <span class="badge bg-secondary status-badge text-uppercase">{{ st }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if order.payment_status == 'paid' %}
+                                {% if st == 'shipped' or st == 'delivered' %}
+                                    <div class="text-success small fw-bold">
+                                        <i class="fa fa-check-circle me-1"></i> Handed over to Logistics
+                                    </div>
+                                {% else %}
+                                    <form method="POST" action="{{ url_for('vendor.update_item_status') }}" class="d-flex gap-2">
+                                        <input type="hidden" name="item_id" value="{{ item.id }}">
+                                        
+                                        <select name="status" class="form-select form-select-sm border-2 shadow-sm" style="width: 160px;" required>
+                                            <option value="" disabled selected>Move to...</option>
+                                            {% if st in ['ordered', 'pending', 'placed'] %}
+                                                <option value="confirmed">Confirm Order</option>
+                                            {% elif st == 'confirmed' %}
+                                                <option value="packed">Packed & Ready</option>
+                                            {% elif st == 'packed' %}
+                                                <option value="shipped">Handover to Rider</option>
+                                            {% endif %}
+                                        </select>
+                                        
+                                        <button type="submit" class="btn btn-sm btn-primary btn-update px-3 shadow-sm">
+                                            Update
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            
+                            {% elif order.payment_status == 'failed' %}
+                                <div class="badge bg-danger-subtle text-danger p-2 border border-danger">
+                                    <i class="fa fa-times-circle me-1"></i> CANNOT PROCESS
+                                </div>
+
+                            {% else %}
+                                <div class="badge bg-warning-subtle text-warning p-2 border border-warning text-dark">
+                                    <i class="fa fa-clock me-1"></i> WAITING FOR PAYMENT
+                                </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center">
+            <a href="{{ url_for('vendor.dashboard') }}" class="btn btn-outline-secondary btn-sm shadow-sm px-4">
+                <i class="fa fa-arrow-left me-2"></i> Back to Dashboard
+            </a>
+            <div class="text-end">
+                <p class="mb-0 small text-muted italic">Total items: <strong>{{ items|length }}</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

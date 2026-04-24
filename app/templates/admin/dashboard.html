@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard | Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: #f5f7fb; font-family: 'Inter', sans-serif; }
+        .sidebar { background: #020617; min-height: 100vh; width: 250px; position: fixed; color: white; transition: 0.3s; }
+        .sidebar a { color: #cbd5e1; text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-radius: 8px; margin-bottom: 6px; transition: .3s; font-size: 14px; }
+        .sidebar a .left { display: flex; align-items: center; gap: 10px; }
+        .sidebar a:hover, .sidebar a.active { background: #0f172a; color: white; }
+        .nav-badge { background: #2563eb; color: white; font-size: 11px; padding: 4px 8px; border-radius: 20px; font-weight: 600; }
+        .main { margin-left: 250px; padding: 30px; }
+        .stat-card { border-radius: 16px; border: none; transition: .3s; border-left: 5px solid transparent; }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0,0,0,.08); }
+        .card-revenue { border-left-color: #6366f1; }
+        .card-vendors { border-left-color: #22c55e; }
+        .card-orders { border-left-color: #3b82f6; }
+        .card-pending { border-left-color: #f59e0b; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar p-3">
+    <h4 class="fw-bold mb-4">⚙️ Admin Panel</h4>
+    <nav>
+        <a href="{{ url_for('admin.dashboard') }}" class="active">
+            <div class="left"><i class="fa fa-home"></i> Dashboard</div>
+        </a>
+        <a href="{{ url_for('admin.all_vendors') }}">
+            <div class="left"><i class="fa fa-users"></i> All Vendors</div>
+            <span class="nav-badge">{{ total_vendors }}</span>
+        </a>
+        <a href="{{ url_for('admin.pending_vendors') }}">
+            <div class="left"><i class="fa fa-user-clock"></i> Pending Vendors</div>
+            <span class="nav-badge bg-warning text-dark">{{ pending_vendors }}</span>
+        </a>
+        <a href="{{ url_for('admin.documents') }}">
+            <div class="left"><i class="fa fa-file-circle-check"></i> Pending Docs</div>
+        </a>
+        <a href="{{ url_for('admin.vendor_documents') }}">
+            <div class="left"><i class="fa fa-folder-open"></i> All Documents</div>
+        </a>
+        <a href="{{ url_for('admin.orders') }}">
+            <div class="left"><i class="fa fa-cart-shopping"></i> Orders</div>
+        </a>
+        <a href="{{ url_for('admin.platform_earnings') }}">
+            <div class="left"><i class="fa fa-chart-line"></i> Platform Earnings</div>
+        </a>
+        <a href="{{ url_for('admin.delivery_payments') }}">
+            <div class="left"><i class="fa fa-money-bill-transfer"></i> Delivery Payments</div>
+        </a>
+        <hr class="text-secondary">
+        <a href="{{ url_for('admin.logout') }}" class="text-danger">
+            <div class="left"><i class="fa fa-sign-out-alt"></i> Logout</div>
+        </a>
+    </nav>
+</div>
+
+<div class="main">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Dashboard Summary</h2>
+            <p class="text-muted mb-0">Welcome back, Admin</p>
+        </div>
+        <span class="badge bg-dark px-3 py-2 rounded-pill">System Online</span>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <a href="{{ url_for('admin.all_vendors') }}" class="text-decoration-none">
+                <div class="card stat-card card-vendors shadow-sm p-4">
+                    <div class="text-muted small fw-bold text-uppercase">Total Vendors</div>
+                    <div class="fs-2 fw-bold text-dark">{{ total_vendors }}</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-3">
+            <a href="{{ url_for('admin.pending_vendors') }}" class="text-decoration-none">
+                <div class="card stat-card card-pending shadow-sm p-4">
+                    <div class="text-muted small fw-bold text-uppercase">Pending Approval</div>
+                    <div class="fs-2 fw-bold text-warning">{{ pending_vendors }}</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-3">
+            <a href="{{ url_for('admin.orders') }}" class="text-decoration-none">
+                <div class="card stat-card card-orders shadow-sm p-4">
+                    <div class="text-muted small fw-bold text-uppercase">Total Orders</div>
+                    <div class="fs-2 fw-bold text-primary">{{ total_orders }}</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-3">
+            <a href="{{ url_for('admin.platform_earnings') }}" class="text-decoration-none">
+                <div class="card stat-card card-revenue shadow-sm p-4">
+                    <div class="text-muted small fw-bold text-uppercase">Admin Earnings (10%)</div>
+                    <div class="fs-2 fw-bold" style="color: #6366f1;">₹ {{ total_commission }}</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-4">⚡ Quick Management</h5>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{{ url_for('admin.pending_vendors') }}" class="btn btn-primary px-4">
+                    <i class="fa fa-user-check me-2"></i> Approve Vendors
+                </a>
+                <a href="{{ url_for('admin.documents') }}" class="btn btn-success px-4">
+                    <i class="fa fa-file-shield me-2"></i> Verify Docs
+                </a>
+                <a href="{{ url_for('admin.orders') }}" class="btn btn-info text-white px-4">
+                    <i class="fa fa-truck-fast me-2"></i> Manage Orders
+                </a>
+                <a href="{{ url_for('admin.platform_earnings') }}" class="btn btn-dark px-4">
+                    <i class="fa fa-wallet me-2"></i> View Profits
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

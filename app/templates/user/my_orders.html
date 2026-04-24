@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>My Orders | ShopNow</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+:root{
+    --navy:#0f1729;
+    --accent:#f5a623;
+    --soft:#f7f5f2;
+    --text-main:#1a1a2e;
+    --border:#e7e7ef;
+    --shadow:0 15px 35px rgba(0,0,0,0.08);
+    --green:#16a34a;
+    --yellow:#fbbf24;
+    --red:#dc2626;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'DM Sans',sans-serif;
+    background:var(--soft);
+    min-height:100vh;
+    color:var(--text-main);
+}
+
+/* HEADER */
+.page-header{
+    padding:40px 0;
+    background:var(--navy);
+    color:white;
+    margin-bottom:40px;
+    text-align:center;
+    border-bottom:1px solid rgba(255,255,255,0.1);
+}
+
+.page-header h2{
+    font-family:'Playfair Display',serif;
+    font-size:28px;
+    margin-bottom:5px;
+}
+
+.page-header p{
+    font-size:14px;
+    color:rgba(255,255,255,0.75);
+}
+
+/* ORDERS GRID */
+.container{
+    max-width:1200px;
+    margin:0 auto;
+    padding:0 15px;
+}
+
+.row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:20px;
+}
+
+/* ORDER CARD */
+.order-card{
+    background:#fff;
+    border-radius:16px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    flex:1 1 calc(33.333% - 20px);
+    display:flex;
+    flex-direction:column;
+    transition:0.3s;
+}
+
+.order-card:hover{
+    transform:translateY(-5px);
+}
+
+.order-header{
+    padding:20px;
+    border-bottom:1px dashed var(--border);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#f9fafb;
+}
+
+.order-header small{
+    font-size:10px;
+    font-weight:600;
+    color:#6b7280;
+    text-transform:uppercase;
+}
+
+.order-header span{
+    font-weight:700;
+}
+
+.status-badge{
+    font-size:11px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    padding:6px 12px;
+    border-radius:50px;
+}
+
+.badge-paid{background:#dcfce7;color:#166534;}
+.badge-pending{background:#fef9c3;color:#854d0e;}
+.badge-failed{background:#fee2e2;color:#991b1b;}
+
+.order-body{
+    padding:20px;
+    flex-grow:1;
+}
+
+.order-body small{
+    font-size:12px;
+    color:#6b7280;
+}
+
+.order-body span, .order-body .h5{
+    font-weight:500;
+    display:block;
+    margin-top:3px;
+}
+
+.order-footer{
+    padding:15px 20px;
+    background:#f3f4f6;
+}
+
+.btn-view{
+    display:block;
+    width:100%;
+    text-align:center;
+    background:var(--accent);
+    color:#000;
+    padding:12px;
+    border-radius:10px;
+    font-weight:600;
+    text-decoration:none;
+    transition:0.2s;
+}
+
+.btn-view:hover{
+    background:#e39b1f;
+    color:#000;
+}
+
+/* EMPTY STATE */
+.empty-state{
+    padding:80px 20px;
+    text-align:center;
+    background:#fff;
+    border-radius:16px;
+    box-shadow:var(--shadow);
+    width:100%;
+}
+
+.empty-state img{
+    width:120px;
+    opacity:0.5;
+    margin-bottom:20px;
+}
+
+.empty-state h4{
+    font-family:'Playfair Display',serif;
+    margin-bottom:10px;
+}
+
+.empty-state p{
+    color:#6b7280;
+    margin-bottom:20px;
+}
+
+.empty-state .btn{
+    background:var(--accent);
+    color:#000;
+    padding:10px 25px;
+    border-radius:10px;
+    font-weight:600;
+    text-decoration:none;
+    transition:0.2s;
+}
+
+.empty-state .btn:hover{
+    background:#e39b1f;
+}
+</style>
+</head>
+
+<body>
+
+<header class="page-header">
+    <h2>My Orders</h2>
+    <p>Track and manage your recent purchases</p>
+</header>
+
+<div class="container">
+    <div class="row">
+        {% for order in orders %}
+        <div class="order-card">
+            <div class="order-header">
+                <div>
+                    <small>Order ID</small>
+                    <span>#{{ order.order_number }}</span>
+                </div>
+                <span class="status-badge {% if order.payment_status=='paid' %}badge-paid{% elif order.payment_status=='pending' %}badge-pending{% else %}badge-failed{% endif %}">
+                    {{ order.payment_status }}
+                </span>
+            </div>
+            <div class="order-body">
+                <div class="mb-3">
+                    <small><i class="far fa-calendar-alt me-1"></i> Placed On</small>
+                    <span>{{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+                </div>
+                <div class="row">
+                    <div class="col-6">
+                        <small>Method</small>
+                        <span>{{ order.payment_gateway|upper }}</span>
+                    </div>
+                    <div class="col-6 text-end">
+                        <small>Total Amount</small>
+                        <span class="h5">₹{{ "%.2f"|format(order.total_amount) }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="order-footer">
+                <a href="{{ url_for('user_orders.order_detail', order_id=order.id) }}" class="btn-view">
+                    View Order Details <i class="fas fa-chevron-right ms-1" style="font-size: 10px;"></i>
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <img src="https://cdn-icons-png.flaticon.com/512/2038/2038854.png" alt="Empty Box">
+            <h4>No Orders Yet</h4>
+            <p>Looks like you haven't placed any orders. Start shopping to see them here!</p>
+            <a href="{{ url_for('user.product_list') }}" class="btn">Continue Shopping</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+</body>
+</html>

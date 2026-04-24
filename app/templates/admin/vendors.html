@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>All Vendors</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+body{background:#f5f7fb;}
+.card{border-radius:16px;}
+.status-badge{padding:6px 14px;border-radius:20px;font-size:0.8rem;}
+</style>
+</head>
+
+<body>
+
+<div class="container py-5">
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+<h3 class="fw-bold">🧑‍💼 All Vendors</h3>
+<a href="{{ url_for('admin.dashboard') }}" class="btn btn-dark btn-sm">⬅ Admin Panel</a>
+</div>
+
+<div class="card shadow-sm">
+<div class="card-body">
+
+<table class="table align-middle">
+<thead>
+<tr>
+<th>#</th>
+<th>Name</th>
+<th>Email</th>
+<th>Phone</th>
+<th>Status</th>
+<th>Joined</th>
+</tr>
+</thead>
+
+<tbody>
+{% for v in vendors %}
+<tr>
+<td>{{ loop.index }}</td>
+
+<td>{{ v.name }}</td>
+
+<td>{{ v.email }}</td>
+
+<td>{{ v.contact_number }}</td>
+
+<td>
+{% if v.status == 'pending' %}
+<span class="badge bg-warning text-dark status-badge">Pending</span>
+{% elif v.status == 'approved' %}
+<span class="badge bg-success status-badge">Approved</span>
+{% elif v.status == 'rejected' %}
+<span class="badge bg-danger status-badge">Rejected</span>
+{% else %}
+<span class="badge bg-secondary status-badge">{{ v.status }}</span>
+{% endif %}
+</td>
+
+<td>
+{{ v.registration_date.strftime('%d %b %Y') if v.registration_date else 'N/A' }}
+</td>
+</tr>
+{% endfor %}
+
+{% if vendors|length == 0 %}
+<tr>
+<td colspan="6" class="text-center text-muted py-4">
+No vendors found
+</td>
+</tr>
+{% endif %}
+</tbody>
+
+</table>
+
+</div>
+</div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Dashboard | 2026 Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: #f4f6f9; font-family: 'Inter', system-ui, sans-serif; }
+        .sidebar { background: #0f172a; min-height: 100vh; color: white; position: fixed; width: 240px; z-index: 1000; }
+        .sidebar-header { padding: 25px; border-bottom: 1px solid #1e293b; text-align: center; }
+        .sidebar a { color: #cbd5e1; text-decoration: none; display: block; padding: 12px 18px; border-radius: 8px; margin: 5px 15px; transition: 0.2s; }
+        .sidebar a:hover, .sidebar a.active { background: #6366f1; color: white; }
+        .main-content { margin-left: 240px; padding: 30px; }
+        .stat-card { background: white; border-radius: 14px; border: none; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075); transition: transform 0.2s; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-title { font-size: 13px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-value { font-size: 26px; font-weight: 700; color: #1e293b; }
+        .doc-table { border-radius: 12px; overflow: hidden; background: white; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h4 class="fw-bold mb-0 text-white"><i class="fa fa-shop me-2"></i>Vendor Panel</h4>
+        </div>
+        <div class="mt-4">
+            <a href="{{ url_for('vendor.dashboard') }}" class="active"><i class="fa fa-home me-2"></i> Dashboard</a>
+            <a href="{{ url_for('vendor.add_product') }}"><i class="fa fa-plus me-2"></i> Add Product</a>
+            <a href="{{ url_for('vendor.my_products') }}"><i class="fa fa-box me-2"></i> My Products</a>
+            <a href="{{ url_for('vendor.vendor_orders') }}"><i class="fa fa-cart-shopping me-2"></i> Orders</a>
+            <a href="{{ url_for('vendor.earnings') }}"><i class="fa fa-wallet me-2"></i> Earnings</a>
+            <hr class="mx-3 border-secondary">
+            <a href="{{ url_for('vendor.logout') }}" class="text-danger mt-3"><i class="fa fa-sign-out-alt me-2"></i> Logout</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold text-dark">Welcome, {{ vendor.name }}</h3>
+            <span class="badge {{ 'bg-success' if vendor.status == 'approved' else 'bg-warning' }} px-3 py-2 rounded-pill">
+                {{ vendor.status|upper }} VENDOR
+            </span>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card p-3 stat-card border-start border-primary border-4">
+                    <div class="stat-title">Total Orders</div>
+                    <div class="stat-value">{{ total_orders }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 stat-card border-start border-warning border-4">
+                    <div class="stat-title">Pending Action</div>
+                    <div class="stat-value text-warning">{{ pending_orders }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 stat-card border-start border-info border-4">
+                    <div class="stat-title">In Transit</div>
+                    <div class="stat-value text-info">{{ shipped_orders }}</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 stat-card border-start border-success border-4">
+                    <div class="stat-title">Delivered</div>
+                    <div class="stat-value text-success">{{ delivered_orders }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="doc-table">
+            <div class="card-header bg-white py-3 border-bottom px-4">
+                <h5 class="mb-0 fw-bold">Verification Documents</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Document Type</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc in documents %}
+                        <tr>
+                            <td class="ps-4 fw-bold text-secondary">{{ doc.document_type }}</td>
+                            <td>
+                                {% if doc.verification_status == 1 %}
+                                    <span class="badge bg-success-subtle text-success border border-success px-3">Verified</span>
+                                {% elif doc.verification_status == 2 %}
+                                    <span class="badge bg-danger-subtle text-danger border border-danger px-3">Rejected</span>
+                                {% else %}
+                                    <span class="badge bg-warning-subtle text-dark border border-warning px-3">Awaiting Review</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="2" class="text-center py-4 text-muted">No documents uploaded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform Revenue | Admin Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { background: #f1f5f9; font-family: 'Inter', sans-serif; }
+        .admin-card { background: white; border-radius: 12px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: transform 0.2s; height: 100%; }
+        .admin-card:hover { transform: translateY(-3px); }
+        .text-commission { color: #6366f1; } 
+        .table-container { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .border-indigo { border-color: #6366f1 !important; }
+    </style>
+</head>
+<body>
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="fa fa-chart-pie me-2 text-primary"></i> Platform Revenue</h2>
+        <div class="d-flex gap-2 align-items-center">
+
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-dark shadow-sm">
+                <i class="fa fa-home me-2"></i> Dashboard
+            </a>
+
+            <small class="text-muted">
+                {{ now.strftime('%d %b %Y') if now else '' }}
+            </small>
+
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="admin-card p-4 border-bottom border-primary border-4">
+                <h6 class="text-muted text-uppercase small fw-bold mb-3">Gross Platform Sales</h6>
+                <h3 class="fw-bold">₹ {{ "{:,.2f}".format(total_sales) }}</h3>
+                <small class="text-muted">Total value of {{ item_count }} delivered items</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="admin-card p-4 border-bottom border-indigo border-4">
+                <h6 class="text-muted text-uppercase small fw-bold mb-3">Admin Revenue (10%)</h6>
+                <h3 class="fw-bold text-commission">₹ {{ "{:,.2f}".format(total_commission) }}</h3>
+                <small class="text-success fw-bold"><i class="fa fa-arrow-up me-1"></i> Direct Platform Profit</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="admin-card p-4 border-bottom border-success border-4">
+                <h6 class="text-muted text-uppercase small fw-bold mb-3">Vendor Share (90%)</h6>
+                <h3 class="fw-bold text-success">₹ {{ "{:,.2f}".format(vendor_share) }}</h3>
+                <small class="text-muted">Total amount owed to vendors</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="card-header bg-white py-3 border-bottom px-4">
+            <h5 class="mb-0 fw-bold text-dark">Revenue Distribution by Vendor</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Vendor Name</th>
+                        <th>Gross Sales</th>
+                        <th>Your Commission (10%)</th>
+                        <th>Vendor Payout (90%)</th>
+                        <th class="text-center">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in vendor_stats %}
+                    <tr>
+                        <td class="ps-4 fw-bold text-dark">{{ stat.name }}</td>
+                        <td>₹ {{ "{:,.2f}".format(stat.total_sales) }}</td>
+                        <td class="text-commission fw-bold">₹ {{ "{:,.2f}".format(stat.commission) }}</td>
+                        <td class="text-success fw-bold">₹ {{ "{:,.2f}".format(stat.payout) }}</td>
+                        <td class="text-center">
+                            <span class="badge bg-success-subtle text-success border border-success px-3">
+                                <i class="fa fa-check-circle me-1"></i> Delivered
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <div class="mb-3">
+                                <i class="fa fa-folder-open fa-3x opacity-25"></i>
+                            </div>
+                            <p class="mb-0">No vendor has completed a delivery yet.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

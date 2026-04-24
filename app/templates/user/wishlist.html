@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Wishlist</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+body {
+    background-color: #f8f9fa;
+    font-family: 'Arial', sans-serif;
+}
+
+.product-card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition: 0.3s;
+    background-color: #fff;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+}
+
+.img-container {
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.img-container img {
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.text-truncate {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.btn-sm {
+    font-size: 0.85rem;
+}
+
+.empty-wishlist {
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #6c757d;
+}
+
+.empty-wishlist a {
+    margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold">My Wishlist</h3>
+        <a href="{{ url_for('user.product_list') }}" class="btn btn-outline-dark btn-sm">
+            <i class="fas fa-arrow-left me-1"></i> Back to Shop
+        </a>
+    </div>
+
+    <div class="row g-4">
+
+    {% for product, img in products %}
+        <div class="col-md-3 col-sm-6">
+            <div class="card product-card p-3 h-100 d-flex flex-column">
+                <div class="img-container mb-2">
+                    <img src="{{ url_for('static', filename=img.image_store_path) if img else url_for('static', filename='uploads/default.png') }}" alt="{{ product.name }}">
+                </div>
+                <h6 class="mt-2 text-truncate">{{ product.name }}</h6>
+                <p class="text-primary fw-bold mb-3">₹{{ product.selling_price }}</p>
+
+                <div class="mt-auto d-grid gap-2">
+                    <a href="{{ url_for('user.product_detail', product_id=product.id) }}" class="btn btn-outline-dark btn-sm">
+                        View
+                    </a>
+
+                    <form action="{{ url_for('user.toggle_wishlist', product_id=product.id) }}" method="POST">
+                        <button type="submit" class="btn btn-danger btn-sm w-100">
+                            <i class="fas fa-trash-alt me-1"></i> Remove
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="col-12 empty-wishlist text-center py-5">
+            <i class="fas fa-heart-broken fa-3x mb-3"></i>
+            <p class="fs-5">Your wishlist is empty</p>
+            <a href="{{ url_for('user.product_list') }}" class="btn btn-primary btn-sm">
+                <i class="fas fa-shopping-cart me-1"></i> Start Shopping
+            </a>
+        </div>
+    {% endfor %}
+
+    </div>
+</div>
+
+</body>
+</html>

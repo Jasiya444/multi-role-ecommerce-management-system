@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Order Success | ShopNow</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --navy:#0f1729;
+    --accent:#f5a623;
+    --soft:#f7f5f2;
+    --text-main:#1a1a2e;
+    --border:#e7e7ef;
+    --shadow:0 15px 35px rgba(0,0,0,0.08);
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'DM Sans',sans-serif;
+    background:var(--soft);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.success-card{
+    background:#fff;
+    padding:40px 35px;
+    width:420px;
+    border-radius:16px;
+    box-shadow:var(--shadow);
+    text-align:center;
+}
+
+.success-card h1{
+    font-family:'Playfair Display',serif;
+    color:green;
+    margin-bottom:20px;
+}
+
+.success-card p{
+    margin:8px 0;
+    font-size:16px;
+    color:var(--text-main);
+}
+
+.success-card .btn{
+    display:inline-block;
+    margin-top:25px;
+    padding:12px 20px;
+    background:var(--accent);
+    color:#000;
+    text-decoration:none;
+    border-radius:10px;
+    font-weight:600;
+    font-size:16px;
+    transition:0.2s;
+}
+
+.success-card .btn:hover{
+    background:#e39b1f;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="success-card">
+    <h1>✅ Payment Successful</h1>
+
+    <p><b>Order ID:</b> {{ order.id }}</p>
+    <p><b>Order Number:</b> {{ order.order_number }}</p>
+    <p><b>Total Paid:</b> ₹{{ order.total_amount }}</p>
+    <p><b>Status:</b> {{ order.order_status }}</p>
+
+    <a href="/user/" class="btn">Continue Shopping</a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Product Images</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .grid { display:flex; gap:15px; flex-wrap:wrap; }
+        .box { border:1px solid #ccc; padding:10px; width:180px; text-align:center; position:relative; }
+        img { width:100%; height:140px; object-fit:cover; }
+        .badge { position:absolute; top:5px; left:5px; background:green; color:white; padding:3px 6px; font-size:12px; }
+    </style>
+</head>
+<body>
+<div class="container mt-5">
+    <h2>Manage Images – {{ product.name }}</h2>
+    <div class="grid">
+        {% for img in images %}
+        <div class="box">
+            {% if img.image_front_display == 1 %}
+                <div class="badge">Front</div>
+            {% endif %}
+            <img src="{{ url_for('static', filename=img.image_store_path) }}">
+            {% if img.image_front_display == 0 %}
+            <form method="POST" action="{{ url_for('vendor.set_front_image', image_id=img.id) }}">
+                <button class="btn btn-sm btn-success mt-2">⭐ Set as Front</button>
+            </form>
+            {% endif %}
+            <form method="POST" action="{{ url_for('vendor.delete_product_image', image_id=img.id) }}"
+                  onsubmit="return confirm('Delete this image?');">
+                <button class="btn btn-sm btn-danger mt-2">🗑 Delete</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+    <a href="{{ url_for('vendor.my_products') }}" class="btn btn-secondary mt-3">⬅ Back to My Products</a>
+</div>
+</body>
+</html>

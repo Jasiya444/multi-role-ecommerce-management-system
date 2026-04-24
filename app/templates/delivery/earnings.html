@@ -1,0 +1,80 @@
+{% extends 'delivery/base.html' %}
+
+{% block title %}My Earnings{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h3 class="mb-4">💰 My Earnings</h3>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card shadow text-center p-3">
+                <h6 class="text-muted">Total Earnings</h6>
+                <h4>₹ {{ total_earning }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow text-center p-3">
+                <h6 class="text-muted">Paid</h6>
+                <h4 class="text-success">₹ {{ paid_earning }}</h4>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow text-center p-3">
+                <h6 class="text-muted">Pending</h6>
+                <h4 class="text-warning">₹ {{ pending_earning }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-header fw-bold bg-white">
+            📦 Per Order Earnings
+        </div>
+
+        <div class="card-body table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Payment Type</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in earnings_list %}
+                    <tr>
+                        <td><strong>#{{ e.order_id }}</strong></td>
+                        <td class="fw-bold text-dark">₹ {{ e.amount }}</td>
+                        <td>
+                            {# Check for both 'paid' and 'Paid' to be safe #}
+                            {% if e.status|lower == 'paid' %}
+                                <span class="badge bg-success px-3 py-2">
+                                    <i class="fa-solid fa-check-circle me-1"></i> Paid
+                                </span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark px-3 py-2">
+                                    <i class="fa-solid fa-clock me-1"></i> Pending
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td><span class="text-uppercase small fw-semibold text-muted">{{ e.payment_type }}</span></td>
+                        <td class="text-muted small">{{ e.created_at.strftime('%d-%m-%Y %H:%M') if e.created_at else 'N/A' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">No earnings records found yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,342 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<title>Checkout | ShopNow</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+--navy:#0f1729;
+--accent:#f5a623;
+--accent2:#e8534a;
+--soft:#f7f5f2;
+--text-main:#1a1a2e;
+--text-muted:#7a7a8c;
+--border:#ebebf0;
+--shadow:0 10px 30px rgba(0,0,0,0.08);
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+background:var(--soft);
+font-family:'DM Sans',sans-serif;
+color:var(--text-main);
+}
+
+
+/* NAVBAR */
+
+.navbar{
+background:var(--navy);
+padding:14px 30px;
+display:flex;
+align-items:center;
+}
+
+.brand{
+font-family:'Playfair Display',serif;
+font-size:26px;
+font-weight:700;
+color:var(--accent);
+text-decoration:none;
+}
+
+.brand span{
+color:#fff;
+}
+
+.nav-right{
+margin-left:auto;
+display:flex;
+gap:10px;
+}
+
+.nav-btn{
+padding:8px 16px;
+border-radius:40px;
+font-size:14px;
+text-decoration:none;
+}
+
+.nav-btn-outline{
+border:1px solid rgba(255,255,255,0.4);
+color:#fff;
+}
+
+.nav-btn-accent{
+background:var(--accent);
+color:#000;
+font-weight:600;
+}
+
+
+/* PAGE */
+
+.container{
+max-width:1200px;
+margin:auto;
+padding:50px 30px;
+}
+
+.page-title{
+font-family:'Playfair Display',serif;
+margin-bottom:30px;
+}
+
+
+/* CARDS */
+
+.card{
+background:#fff;
+border-radius:16px;
+padding:25px;
+box-shadow:var(--shadow);
+margin-bottom:25px;
+}
+
+
+/* ADDRESS */
+
+.address-box{
+border:1px solid var(--border);
+padding:15px;
+border-radius:10px;
+margin-bottom:12px;
+display:flex;
+gap:12px;
+align-items:flex-start;
+}
+
+.address-box input{
+margin-top:6px;
+}
+
+.address-text{
+font-size:14px;
+line-height:1.6;
+}
+
+
+/* SUMMARY */
+
+.summary-item{
+display:flex;
+justify-content:space-between;
+margin-bottom:10px;
+}
+
+.total-row{
+font-size:18px;
+font-weight:700;
+}
+
+
+/* BUTTONS */
+
+.btn-accent{
+background:var(--accent);
+border:none;
+padding:12px;
+border-radius:10px;
+width:100%;
+font-weight:600;
+cursor:pointer;
+}
+
+.btn-accent:hover{
+background:#e49a1c;
+}
+
+.add-address{
+display:inline-block;
+margin-top:10px;
+font-size:14px;
+text-decoration:none;
+color:var(--accent2);
+}
+
+.add-address:hover{
+text-decoration:underline;
+}
+
+
+/* FLASH */
+
+.alert{
+padding:12px 16px;
+border-radius:10px;
+margin-bottom:20px;
+}
+
+.alert-success{background:#dcfce7;color:#166534;}
+.alert-danger{background:#fee2e2;color:#991b1b;}
+.alert-warning{background:#fef9c3;color:#854d0e;}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<!-- NAVBAR -->
+
+<div class="navbar">
+
+<a class="brand" href="{{ url_for('user.product_list') }}">
+Shop<span>Now</span>
+</a>
+
+<div class="nav-right">
+
+<a class="nav-btn nav-btn-outline" href="{{ url_for('user.cart') }}">
+Cart
+</a>
+
+<a class="nav-btn nav-btn-accent" href="{{ url_for('user_orders.my_orders') }}">
+Orders
+</a>
+
+</div>
+
+</div>
+
+
+
+<div class="container">
+
+<h2 class="page-title">Checkout</h2>
+
+
+<!-- FLASH MESSAGES -->
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+{% for category, message in messages %}
+
+<div class="alert alert-{{ category }}">
+{{ message }}
+</div>
+
+{% endfor %}
+{% endif %}
+{% endwith %}
+
+
+
+<form method="POST">
+
+<div style="display:grid;grid-template-columns:1fr 380px;gap:30px;">
+
+
+
+<!-- ADDRESS SECTION -->
+
+<div class="card">
+
+<h3 style="font-family:'Playfair Display';margin-bottom:15px;">
+Select Delivery Address
+</h3>
+
+{% if addresses %}
+
+{% for addr in addresses %}
+
+<label class="address-box">
+
+<input type="radio"
+name="address_id"
+value="{{ addr.id }}"
+{% if loop.first %}checked{% endif %}>
+
+<div class="address-text">
+
+<strong>{{ addr.delivery_name }}</strong><br>
+
+{{ addr.address_line1 }}, {{ addr.address_line2 }}<br>
+
+{{ addr.city.name if addr.city else '' }},
+{{ addr.state.name if addr.state else '' }},
+{{ addr.country.name if addr.country else '' }}<br>
+
+{{ addr.contact }} | {{ addr.email }}
+
+</div>
+
+</label>
+
+{% endfor %}
+
+{% else %}
+
+<div class="alert alert-warning">
+No saved addresses found. Please add a new address.
+</div>
+
+{% endif %}
+
+<a href="{{ url_for('user.add_address') }}" class="add-address">
++ Add New Address
+</a>
+
+</div>
+
+
+
+<!-- ORDER SUMMARY -->
+
+<div class="card">
+
+<h3 style="font-family:'Playfair Display';margin-bottom:15px;">
+Order Summary
+</h3>
+
+{% for pid, item in cart.items() %}
+
+<div class="summary-item">
+
+<span>{{ item.name }} × {{ item.quantity }}</span>
+
+<span>₹{{ item.price * item.quantity }}</span>
+
+</div>
+
+{% endfor %}
+
+<hr>
+
+<div class="summary-item total-row">
+<span>Total</span>
+<span>₹{{ total }}</span>
+</div>
+
+
+<button type="submit" class="btn-accent">
+Proceed to Payment
+</button>
+
+</div>
+
+</div>
+
+</form>
+
+</div>
+
+</body>
+</html>

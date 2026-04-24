@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Orders</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 40px 20px;
+        }
+        h2 {
+            margin-bottom: 30px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+        }
+        .card {
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #eef0f2;
+        }
+        .left h4 {
+            margin: 0 0 8px 0;
+            color: #1a202c;
+            font-size: 1.1rem;
+        }
+        .left p {
+            margin: 5px 0;
+            color: #718096;
+            font-size: 14px;
+        }
+        .product-name {
+            color: #3182ce;
+            font-weight: 600;
+        }
+        .status {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 10px;
+        }
+        /* Status Colors mapping to your database item_status */
+        .status.pending { background: #feebc8; color: #975a16; }
+        .status.placed { background: #e2e8f0; color: #4a5568; }
+        .status.shipped { background: #bee3f8; color: #2c5282; }
+        .status.delivered { background: #c6f6d5; color: #276749; }
+        .status.cancelled { background: #fed7d7; color: #9b2c2c; }
+
+        .btn {
+            background: #2d3748;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .btn:hover {
+            background: #1a202c;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            background: white;
+            border-radius: 12px;
+            color: #718096;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📦 Orders from Customers</h2>
+
+    {# 'items' comes from your Python route: db.session.query(OrderItem, Product, Orders) #}
+    {% for item, product, order in items %}
+    <div class="card">
+        <div class="left">
+            <h4>Order #{{ order.id }}</h4>
+            <p>Product: <span class="product-name">{{ product.name }}</span></p>
+            <p>Quantity: <strong>{{ item.quantity }}</strong></p>
+            <p>Price: <strong>₹{{ item.total_price }}</strong></p>
+            <p>Order Date: {{ order.created_at.strftime('%d %b %Y %H:%M') if order.created_at else 'N/A' }}</p>
+
+            {# Use the item_status from OrderItem table #}
+            {% set status_val = item.item_status or 'pending' %}
+            <span class="status {{ status_val }}">{{ status_val.replace('_',' ') }}</span>
+        </div>
+
+        <div>
+            <a class="btn" href="{{ url_for('vendor.vendor_order_detail', order_id=order.id) }}">
+                View Detail
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>No orders found.</h3>
+        <p>When customers purchase your products, they will appear here.</p>
+    </div>
+    {% endfor %}
+</div>
+
+</body>
+</html>
